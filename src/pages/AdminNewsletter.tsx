@@ -131,6 +131,12 @@ const AdminNewsletter = () => {
   };
 
   const exportToCSV = () => {
+    const sanitizeCsvCell = (value: string) => {
+      const str = String(value ?? '');
+      const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+      return `"${neutralized.replace(/"/g, '""')}"`;
+    };
+
     const headers = ['Email', 'Nombre', 'Intereses', 'Idioma', 'Fecha de Suscripción', 'Estado'];
     const rows = subscriptions.map(sub => [
       sub.email,
@@ -142,8 +148,8 @@ const AdminNewsletter = () => {
     ]);
 
     const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(',')),
+      headers.map(sanitizeCsvCell).join(','),
+      ...rows.map(row => row.map(sanitizeCsvCell).join(',')),
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

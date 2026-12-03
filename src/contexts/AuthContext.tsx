@@ -189,6 +189,37 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
+  // Automatically link any pending guest order once the user has an authenticated session
+  useEffect(() => {
+    if (!session?.access_token || !user?.id) return;
+
+    const storedOrderId = localStorage.getItem('pending_order_migration_id');
+    const metadataOrderId = user.user_metadata?.pending_order_id as string | undefined;
+    const pendingOrderId = storedOrderId || metadataOrderId;
+    if (!pendingOrderId) return;
+
+    let cancelled = false;
+    (async () => {
+      const { error } = await supabase.functions.invoke('migrate-anonymous-order', {
+        body: { order_id: pendingOrderId },
+      });
+      if (cancelled) return;
+
+      // Clear pending marker on success or non-retryable 403 (already linked / email mismatch)
+      const status = (error as any)?.context?.status;
+      if (!error || status === 403) {
+        localStorage.removeItem('pending_order_migration_id');
+        if (metadataOrderId) {
+          supabase.auth.updateUser({ data: { pending_order_id: null } }).catch(() => {});
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.access_token, user?.id, user?.user_metadata?.pending_order_id]);
+
   const value = {
     user,
     session,

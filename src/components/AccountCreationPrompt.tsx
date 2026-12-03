@@ -52,7 +52,8 @@ const AccountCreationPrompt = ({
         options: {
           emailRedirectTo: `${window.location.origin}/`,
           data: {
-            full_name: customerName
+            full_name: customerName,
+            pending_order_id: orderId,
           }
         }
       });
@@ -60,25 +61,36 @@ const AccountCreationPrompt = ({
       if (authError) throw authError;
 
       if (authData.user) {
-        // Create edge function to migrate the order
-        const { error: migrateError } = await supabase.functions.invoke('migrate-anonymous-order', {
-          body: {
-            order_id: orderId,
-            user_id: authData.user.id
+        if (authData.session) {
+          const { error: migrateError } = await supabase.functions.invoke('migrate-anonymous-order', {
+            body: { order_id: orderId },
+          });
+
+          if (migrateError) {
+            console.error('Migration error:', migrateError);
+            localStorage.setItem('pending_order_migration_id', orderId);
           }
-        });
 
-        if (migrateError) {
-          console.error('Migration error:', migrateError);
-          // Account created but migration failed - still a partial success
+          toast({
+            title: language === 'es' ? '¡Cuenta creada!' : 'Account created!',
+            description: migrateError
+              ? (language === 'es'
+                ? 'Tu cuenta fue creada. Tu pedido se vinculará automáticamente la próxima vez que inicies sesión.'
+                : 'Your account was created. Your order will be linked automatically next time you sign in.')
+              : (language === 'es'
+                ? 'Tu cuenta ha sido creada y tu pedido ha sido vinculado.'
+                : 'Your account has been created and your order has been linked.'),
+          });
+        } else {
+          // Email confirmation required: defer linking until the user confirms and signs in
+          localStorage.setItem('pending_order_migration_id', orderId);
+          toast({
+            title: language === 'es' ? '¡Cuenta creada!' : 'Account created!',
+            description: language === 'es'
+              ? 'Revisa tu email para confirmar tu cuenta. Tu pedido se vinculará automáticamente cuando inicies sesión.'
+              : 'Check your email to confirm your account. Your order will be linked automatically when you sign in.',
+          });
         }
-
-        toast({
-          title: language === 'es' ? '¡Cuenta creada!' : 'Account created!',
-          description: language === 'es' 
-            ? 'Tu cuenta ha sido creada y tu pedido ha sido vinculado. Revisa tu email para confirmar la cuenta.'
-            : 'Your account has been created and your order has been linked. Check your email to confirm your account.',
-        });
 
         onSuccess?.();
       }

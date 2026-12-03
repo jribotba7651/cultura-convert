@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAdminCheck } from '@/hooks/useAdminCheck';
 import { supabase } from '@/integrations/supabase/client';
 import Navigation from '@/components/Navigation';
+import AdminAccessUnavailable from '@/components/AdminAccessUnavailable';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -353,7 +354,7 @@ const AdminAnalytics = () => {
     cancelled: '#6b7280',
   };
 
-  if (adminLoading || loading) {
+  if (adminLoading) {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
@@ -365,7 +366,18 @@ const AdminAnalytics = () => {
   }
 
   if (!isAdmin) {
-    return null;
+    return <AdminAccessUnavailable />;
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <div className="flex items-center justify-center h-screen">
+          <div className="animate-pulse text-xl">Cargando...</div>
+        </div>
+      </div>
+    );
   }
 
   return (

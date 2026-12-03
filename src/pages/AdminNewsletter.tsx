@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAdminCheck } from '@/hooks/useAdminCheck';
+import AdminAccessUnavailable from '@/components/AdminAccessUnavailable';
 import { Download, Loader2, Mail, Trash2, UserX } from 'lucide-react';
 import {
   AlertDialog,
@@ -40,12 +41,6 @@ const AdminNewsletter = () => {
   const [subscriptions, setSubscriptions] = useState<NewsletterSubscription[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!adminCheckLoading && !isAdmin) {
-      navigate('/');
-    }
-  }, [isAdmin, adminCheckLoading, navigate]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -159,7 +154,7 @@ const AdminNewsletter = () => {
     link.click();
   };
 
-  if (adminCheckLoading || loading) {
+  if (adminCheckLoading) {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
@@ -171,7 +166,18 @@ const AdminNewsletter = () => {
   }
 
   if (!isAdmin) {
-    return null;
+    return <AdminAccessUnavailable />;
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navigation />
+        <div className="container mx-auto px-4 py-8 flex justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      </div>
+    );
   }
 
   const activeCount = subscriptions.filter(s => s.is_active).length;

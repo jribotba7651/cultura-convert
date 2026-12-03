@@ -1,5 +1,6 @@
 import { useAdminCheck } from '@/hooks/useAdminCheck';
 import Navigation from '@/components/Navigation';
+import AdminAccessUnavailable from '@/components/AdminAccessUnavailable';
 import { Button } from '@/components/ui/button';
 import { Plus, Loader2 } from 'lucide-react';
 import { useState } from 'react';
@@ -17,6 +18,10 @@ export default function AdminBlog() {
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (!isAdmin) {
+    return <AdminAccessUnavailable />;
   }
 
   const handleEdit = (postId: string) => {

@@ -1,5 +1,6 @@
 import { useAdminCheck } from '@/hooks/useAdminCheck';
 import Navigation from '@/components/Navigation';
+import AdminAccessUnavailable from '@/components/AdminAccessUnavailable';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -234,7 +235,19 @@ export default function AdminResources() {
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
   };
 
-  if (adminLoading || loading) {
+  if (adminLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return <AdminAccessUnavailable />;
+  }
+
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

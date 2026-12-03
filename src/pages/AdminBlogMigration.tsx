@@ -1,5 +1,6 @@
 import { useAdminCheck } from '@/hooks/useAdminCheck';
 import Navigation from '@/components/Navigation';
+import AdminAccessUnavailable from '@/components/AdminAccessUnavailable';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -33,6 +34,10 @@ export default function AdminBlogMigration() {
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (!isAdmin) {
+    return <AdminAccessUnavailable />;
   }
 
   const handleMigration = async () => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminCheck } from "@/hooks/useAdminCheck";
+import AdminAccessUnavailable from "@/components/AdminAccessUnavailable";
 import { Order } from "@/types/Store";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -179,7 +180,7 @@ export default function AdminOrders() {
     return order.status === filter;
   });
 
-  if (adminLoading || loading) {
+  if (adminLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -189,7 +190,15 @@ export default function AdminOrders() {
   }
 
   if (!isAdmin) {
-    return null;
+    return <AdminAccessUnavailable />;
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
   if (selectedOrder) {

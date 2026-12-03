@@ -53,13 +53,13 @@ export const useAdminCheck = () => {
               description: 'No pudimos confirmar tu acceso de administrador. Por favor, intenta de nuevo.',
               variant: 'destructive',
             });
-            navigate('/');
             return;
           }
 
           if (!data?.isAdmin) {
             console.warn('[useAdminCheck] User is not admin:', data);
             setIsAdmin(false);
+            setLoading(false);
             toast({
               title: 'Acceso denegado',
               description: `${user.email} no tiene rol de administrador.`,
@@ -87,7 +87,6 @@ export const useAdminCheck = () => {
             description: 'Ocurrió un error inesperado al confirmar tu acceso. Por favor, intenta de nuevo.',
             variant: 'destructive',
           });
-          navigate('/');
           return;
         }
       }

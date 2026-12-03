@@ -21,6 +21,14 @@ const corsHeaders = {
 
 const MAX_ATTEMPTS = 3;
 
+const escapeHtml = (val: unknown): string =>
+  String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 interface CancellationEmailPayload {
   order_id: string;
   order_short_id: string;
@@ -75,6 +83,9 @@ const getEmailFooter = (): string => {
 
 const getCancellationEmailHtml = (data: CancellationEmailPayload, recipientEmail: string): string => {
   const formattedTotal = formatAmount(data.total_amount_cents, data.currency);
+  const safeCustomerName = escapeHtml(data.customer_name);
+  const safeOrderShortId = escapeHtml(data.order_short_id);
+  const safeRefundId = data.stripe_refund_id ? escapeHtml(data.stripe_refund_id) : "";
   
   const refundSection = data.refund_applied
     ? `
@@ -84,7 +95,7 @@ const getCancellationEmailHtml = (data: CancellationEmailPayload, recipientEmail
           <strong>EN:</strong> A full refund of ${formattedTotal} has been initiated. Please allow 5-10 business days for the refund to appear on your original payment method.<br><br>
           <strong>ES:</strong> Se ha iniciado un reembolso completo de ${formattedTotal}. Por favor espere de 5 a 10 días hábiles para que el reembolso aparezca en su método de pago original.
         </p>
-        ${data.stripe_refund_id ? `<p style="color: #6b7280; font-size: 12px; margin: 12px 0 0 0;">Refund ID: ${data.stripe_refund_id}</p>` : ""}
+        ${safeRefundId ? `<p style="color: #6b7280; font-size: 12px; margin: 12px 0 0 0;">Refund ID: ${safeRefundId}</p>` : ""}
       </div>
     `
     : "";
@@ -105,15 +116,15 @@ const getCancellationEmailHtml = (data: CancellationEmailPayload, recipientEmail
       </div>
       
       <p style="font-size: 16px;">
-        <strong>EN:</strong> Hello ${data.customer_name}, your order has been cancelled.<br><br>
-        <strong>ES:</strong> Hola ${data.customer_name}, tu orden ha sido cancelada.
+        <strong>EN:</strong> Hello ${safeCustomerName}, your order has been cancelled.<br><br>
+        <strong>ES:</strong> Hola ${safeCustomerName}, tu orden ha sido cancelada.
       </p>
       
       <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin: 24px 0;">
         <table style="width: 100%; border-collapse: collapse;">
           <tr>
             <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Order ID / ID de Orden:</td>
-            <td style="padding: 8px 0; font-weight: bold; font-size: 14px; text-align: right;">#${data.order_short_id}</td>
+            <td style="padding: 8px 0; font-weight: bold; font-size: 14px; text-align: right;">#${safeOrderShortId}</td>
           </tr>
           <tr>
             <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Total:</td>

@@ -23,9 +23,45 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    console.log('Received Printify webhook');
-    
-    const body = await req.json();
+    const rawBody = await req.text();
+
+    // Authenticate webhook caller via Printify HMAC signature or internal secret
+    const webhookSecret = Deno.env.get('PRINTIFY_WEBHOOK_SECRET');
+    const cronSecret = Deno.env.get('CRON_SECRET');
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    const pfySig = req.headers.get('x-pfy-signature') || '';
+    const reqCronSecret = req.headers.get('x-cron-secret') || '';
+    const authHeader = req.headers.get('authorization') || '';
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, '');
+
+    let authorized = false;
+    if (webhookSecret && pfySig) {
+      const key = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(webhookSecret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+      );
+      const sigBytes = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(rawBody));
+      const expectedHex = Array.from(new Uint8Array(sigBytes))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      const providedHex = pfySig.replace(/^sha256=/i, '').toLowerCase();
+      authorized = providedHex.length === expectedHex.length && providedHex === expectedHex;
+    } else if ((cronSecret && reqCronSecret === cronSecret) || (serviceRoleKey && bearerToken === serviceRoleKey)) {
+      authorized = true;
+    }
+
+    if (!authorized) {
+      return new Response(JSON.stringify({ error: 'Unauthorized webhook request', success: false }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        status: 401,
+      });
+    }
+
+    console.log('Received authenticated Printify webhook');
+    const body = JSON.parse(rawBody);
     
 
     const { event, data } = body;
@@ -51,6 +87,16 @@ const handler = async (req: Request): Promise<Response> => {
         
         // Deactivate the product in our database
         if (data?.id && /^[a-zA-Z0-9]+$/.test(String(data.id))) {
+          // Only check Printify for products that actually exist in our catalog
+          const { data: existingProduct } = await supabase
+            .from('products')
+            .select('id')
+            .eq('printify_product_id', String(data.id))
+            .maybeSingle();
+          if (!existingProduct) {
+            console.log('Ignoring delete event for unknown product ID');
+            break;
+          }
           // Do not trust the caller: confirm with Printify that the product is really gone.
           const token = Deno.env.get('PRINTIFY_API_TOKEN') ?? Deno.env.get('PRINTIFY_API_KEY');
           const shopId = Deno.env.get('PRINTIFY_SHOP_ID');

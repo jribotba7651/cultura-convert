@@ -30,6 +30,13 @@ serve(async (req) => {
     const user_id = userData.user.id
     const userEmail = (userData.user.email || '').toLowerCase().trim()
 
+    // Require verified email before linking guest orders to prevent unverified account takeover
+    if (!userData.user.email_confirmed_at) {
+      return new Response(JSON.stringify({ error: 'Email confirmation required before linking orders' }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403,
+      })
+    }
+
     const { order_id } = await req.json()
     if (!order_id) {
       throw new Error('Missing order_id')

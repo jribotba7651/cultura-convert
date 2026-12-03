@@ -170,7 +170,7 @@ const handler = async (req: Request): Promise<Response> => {
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/[\r\n]/g, ' ');
 
-    console.log('Book waitlist signup:', { email, language, bookSlug, sourceComponent });
+    console.log('Book waitlist signup:', { language, bookSlug, sourceComponent });
 
     // Validate email
     if (!email || !email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {

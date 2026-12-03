@@ -6,6 +6,14 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const escapeHtml = (val: unknown): string =>
+  String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
@@ -14,10 +22,11 @@ serve(async (req) => {
 
   try {
     const url = new URL(req.url);
-    const slug = url.searchParams.get('slug') || url.pathname.split('/').pop();
-    const lang = url.searchParams.get('lang') || 'es';
+    const rawSlug = url.searchParams.get('slug') || url.pathname.split('/').pop() || '';
+    const slug = rawSlug.trim();
+    const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'es';
 
-    if (!slug) {
+    if (!slug || !/^[a-zA-Z0-9_-]{1,120}$/.test(slug)) {
       return new Response('Missing slug parameter', { status: 400 });
     }
 
@@ -27,10 +36,10 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    // Fetch resource from database
+    // Fetch only public share metadata (never file_path or internal fields)
     const { data: resource, error } = await supabase
       .from('consulting_resources')
-      .select('*')
+      .select('slug, title_es, title_en, description_es, description_en')
       .eq('slug', slug)
       .single();
 
@@ -39,11 +48,12 @@ serve(async (req) => {
     }
 
     // Get localized content
-    const title = lang === 'es' ? resource.title_es : resource.title_en;
-    const description = lang === 'es' ? resource.description_es : resource.description_en;
+    const title = escapeHtml(lang === 'es' ? resource.title_es : resource.title_en);
+    const description = escapeHtml(lang === 'es' ? resource.description_es : resource.description_en);
     const ogImage = 'https://www.jibaroenlaluna.com/og-image.jpg';
     const canonicalPath = lang === 'es' ? 'recursos' : 'resources';
-    const canonicalUrl = `https://www.jibaroenlaluna.com/${canonicalPath}/${slug}`;
+    const canonicalUrl = `https://www.jibaroenlaluna.com/${canonicalPath}/${encodeURIComponent(resource.slug)}`;
+    const safeCanonicalUrl = escapeHtml(canonicalUrl);
 
     // Generate HTML with Open Graph meta tags
     const html = `<!DOCTYPE html>
@@ -58,7 +68,7 @@ serve(async (req) => {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:image" content="${ogImage}">
-  <meta property="og:url" content="${canonicalUrl}">
+  <meta property="og:url" content="${safeCanonicalUrl}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Jíbaro en la Luna">
   
@@ -69,16 +79,16 @@ serve(async (req) => {
   <meta name="twitter:image" content="${ogImage}">
   
   <!-- Canonical URL -->
-  <link rel="canonical" href="${canonicalUrl}">
+  <link rel="canonical" href="${safeCanonicalUrl}">
   
   <!-- Redirect to actual resource page -->
-  <meta http-equiv="refresh" content="0; url=${canonicalUrl}">
+  <meta http-equiv="refresh" content="0; url=${safeCanonicalUrl}">
   <script>
-    window.location.href = '${canonicalUrl}';
+    window.location.href = ${JSON.stringify(canonicalUrl)};
   </script>
 </head>
 <body>
-  <p>Redirecting to <a href="${canonicalUrl}">${title}</a>...</p>
+  <p>Redirecting to <a href="${safeCanonicalUrl}">${title}</a>...</p>
 </body>
 </html>`;
 

@@ -242,6 +242,22 @@ const handler = async (req: Request): Promise<Response> => {
     console.log('Creating payment intent for items:', items.length);
     console.log('Customer email provided:', !!customer_email);
 
+    // Validate items array and quantities before calculating totals
+    if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid cart items' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    for (const item of items) {
+      if (!item || typeof item.id !== 'string' || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid item quantity' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     // Validate shipping address server-side
     console.log('Validating shipping address...');
     const addressValidation = await validateServerSideAddress(shipping_address);

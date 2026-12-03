@@ -8,6 +8,7 @@ import Navigation from "@/components/Navigation";
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useState } from 'react';
 import { cleanMarkdown } from '@/utils/htmlCleaner';
+import DOMPurify from 'dompurify';
 
 const ASSET_ORIGIN = 'https://cultura-convert.lovable.app';
 
@@ -174,7 +175,7 @@ const BlogPost = () => {
                        prose-img:rounded-lg prose-img:max-w-full prose-img:h-auto
                        prose-p:mb-4 prose-headings:text-foreground"
             dangerouslySetInnerHTML={{ 
-              __html: processContent(language === 'es' ? post.content_es : post.content_en) 
+              __html: DOMPurify.sanitize(processContent(language === 'es' ? post.content_es : post.content_en))
             }}
           />
 

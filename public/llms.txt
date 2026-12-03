@@ -10,7 +10,7 @@
 - [Tienda](/store): Libros y productos disponibles para compra directa.
 - [Servicios](/services): Servicios profesionales ofrecidos.
 - [Consultoría](/consulting): Consultoría de liderazgo bicultural.
-- [Proyectos](/proyectos): Proyectos en curso y colaboraciones.
+- [Proyectos](/proyectos): Laboratorio Jíbaro en la Luna: apps, diarios de noticias locales, libros, tarot y herramientas gratuitas creadas desde la diáspora.
 
 ## Libros
 

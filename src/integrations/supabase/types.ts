@@ -323,26 +323,41 @@ export type Database = {
       }
       contact_inquiries: {
         Row: {
+          budget: string | null
           created_at: string
           email: string
           id: string
           message: string
           name: string
+          page: string | null
+          project_type: string | null
+          source: string | null
+          timeline: string | null
         }
         ComputedFields: never
         Insert: {
+          budget?: string | null
           created_at?: string
           email: string
           id?: string
           message: string
           name: string
+          page?: string | null
+          project_type?: string | null
+          source?: string | null
+          timeline?: string | null
         }
         Update: {
+          budget?: string | null
           created_at?: string
           email?: string
           id?: string
           message?: string
           name?: string
+          page?: string | null
+          project_type?: string | null
+          source?: string | null
+          timeline?: string | null
         }
         Relationships: []
       }

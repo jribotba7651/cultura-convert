@@ -36,6 +36,8 @@ import ResourceDownload from "./pages/ResourceDownload";
 import TicTacToeSupport from "./pages/TicTacToeSupport";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import MultiConvertPrivacy from "./pages/MultiConvertPrivacy";
+import DigitlyPrivacy from "./pages/DigitlyPrivacy";
+import DigitlyTerms from "./pages/DigitlyTerms";
 import ProfessionalProfile from "./pages/ProfessionalProfile";
 import AboutUs from "./pages/AboutUs";
 import BookProduct from "./pages/BookProduct";
@@ -89,6 +91,12 @@ const AppContent = () => {
           <Route path="/privacy-policy-en" element={<Navigate to="/privacy-policy?lang=en" replace />} />
           <Route path="/privacy-policy-es" element={<Navigate to="/privacy-policy?lang=es" replace />} />
           <Route path="/multiconvert-privacy-policy" element={<MultiConvertPrivacy />} />
+          <Route path="/digitly-privacy-policy" element={<DigitlyPrivacy />} />
+          <Route path="/digitly-privacy-policy-en" element={<Navigate to="/digitly-privacy-policy?lang=en" replace />} />
+          <Route path="/digitly-privacy-policy-es" element={<Navigate to="/digitly-privacy-policy?lang=es" replace />} />
+          <Route path="/digitly-terms" element={<DigitlyTerms />} />
+          <Route path="/digitly-terms-en" element={<Navigate to="/digitly-terms?lang=en" replace />} />
+          <Route path="/digitly-terms-es" element={<Navigate to="/digitly-terms?lang=es" replace />} />
         <Route path="/recursos/:slug" element={<ResourceDownload />} />
         <Route path="/resources/:slug" element={<ResourceDownload />} />
         <Route path="/share/resource/:slug" element={<ResourceDownload />} />

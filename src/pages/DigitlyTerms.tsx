@@ -96,26 +96,6 @@ const DigitlyTerms = () => {
 <p className="text-muted-foreground">{""}<a href="mailto:jribot@gmail.com" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">jribot@gmail.com</a></p>
               </>
             )}
-            <hr className="my-6 border-border" />
-            {language === "es" ? (
-              <>
-<h3 className="text-xl font-semibold mt-6 mb-3">Este sitio web (no la App Digitly)</h3>
-<p className="text-muted-foreground">Las declaraciones anteriores se refieren a la App para Apple Watch. Este sitio web utiliza servicios separados.</p>
-<p className="text-muted-foreground">La analítica de visitantes de Lovable no usa cookies, no guarda nada en tu dispositivo, no conserva direcciones IP y no identifica a los visitantes. Registra las páginas visitadas, la procedencia de los visitantes, el país, navegador, sistema operativo, tipo de dispositivo, tiempo en la página, velocidad de carga, errores y clics. Los datos detallados se conservan durante 90 días y los resúmenes diarios durante un año. Lovable recopila estos datos para nosotros. La <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">política de privacidad de Lovable</a> explica cómo los maneja.</p>
-<p className="text-muted-foreground">Registramos clics y otras acciones de todos los visitantes, salvo cuando el navegador envía una señal de Control Global de Privacidad. Contamos estadísticas básicas de todos los visitantes: páginas visitadas, tiempo en la página, velocidad de carga y errores. Esto no usa cookies y no te identifica.</p>
-<p className="text-muted-foreground">Nuestro proveedor de alojamiento establece una cookie estrictamente necesaria. Garantiza que todas las páginas que cargues provengan de la misma versión del sitio. No contiene información sobre ti y caduca en un plazo de 7 días.</p>
-<p className="text-muted-foreground">Este sitio también usa Google Tag Manager y Google AdSense. Google recibe información del navegador, dispositivo y visitas, y puede guardar cookies para publicidad y medición. Consulta la <a href="https://policies.google.com/privacy?hl=es" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">política de privacidad de Google</a>. Nuestras estadísticas de tráfico se envían a Supabase e incluyen las páginas visitadas, un identificador de sesión guardado en el navegador, información del navegador y dispositivo, referencias y parámetros de campañas. La atribución de campañas se guarda en el almacenamiento del navegador y en una cookie compartida entre nuestros subdominios, y caduca tras 30 días de inactividad. El inicio de sesión del sitio usa Supabase para guardar información de la cuenta y una sesión en el navegador; es independiente de Digitly, que no tiene cuentas.</p>
-              </>
-            ) : (
-              <>
-<h3 className="text-xl font-semibold mt-6 mb-3">This website (not the Digitly App)</h3>
-<p className="text-muted-foreground">The statements above concern the Apple Watch App. This website uses separate services.</p>
-<p className="text-muted-foreground">Lovable's visitor analytics uses no cookies, stores nothing on your device, does not keep IP addresses and does not identify visitors. It records pages visited, where visitors came from, country, browser, operating system, device type, time on page, page speed, errors and clicks. Detailed data is kept for 90 days and daily summaries for a year. Lovable collects this data for us. <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Lovable's privacy policy</a> explains how it handles it.</p>
-<p className="text-muted-foreground">We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal. We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn't identify you.</p>
-<p className="text-muted-foreground">Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</p>
-<p className="text-muted-foreground">This website also uses Google Tag Manager and Google AdSense. Google receives browser, device and visit information and may store cookies for advertising and measurement. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google's privacy policy</a>. Our own traffic statistics are sent to Supabase and include pages visited, a browser-stored session identifier, browser and device information, referrers and campaign parameters. Campaign attribution is stored in browser storage and a cookie shared across our subdomains, and expires after 30 days of inactivity. Website sign-in uses Supabase to store account information and a browser session; it is separate from Digitly, which has no accounts.</p>
-              </>
-            )}
           </CardContent>
         </Card>
       </main>

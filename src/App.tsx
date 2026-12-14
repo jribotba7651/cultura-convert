@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation, useNavigate, Navigate } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useEffect } from "react";
+import { Helmet } from "react-helmet";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { CartProvider } from "./contexts/CartContext";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -65,9 +66,21 @@ const CanonicalPathGuard = () => {
 const AppContent = () => {
   // Track page views for analytics
   useAnalytics();
+  const { pathname } = useLocation();
+  const normalizedPath = pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  const canonicalAliases: Record<string, string> = {
+    "/about-us": "/nosotros",
+    "/projects": "/proyectos",
+  };
+  const canonicalPath = canonicalAliases[normalizedPath] || normalizedPath.replace(/^\/book\//, "/libro/");
+  const canonicalUrl = `https://www.jibaroenlaluna.com${canonicalPath}`;
   
   return (
     <>
+      <Helmet>
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:url" content={canonicalUrl} />
+      </Helmet>
       <ShoppingCart />
       <SPARecovery />
       <CanonicalPathGuard />

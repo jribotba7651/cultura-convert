@@ -226,7 +226,7 @@ const Projects = () => {
               : "Explore the apps, local news sites, books, tarot deck, and free tools created at Jíbaro en la Luna Lab."
           }
         />
-        <link rel="canonical" href="https://jibaroenlaluna.com/proyectos" />
+        <link rel="canonical" href="https://www.jibaroenlaluna.com/proyectos" />
         <script type="application/ld+json">{JSON.stringify(itemListJsonLd)}</script>
       </Helmet>
 

@@ -153,7 +153,7 @@ const TicTacToeSupport = () => {
         <meta name="description" content={t('tictactoeMetaDesc')} />
         <meta property="og:title" content={`${t('tictactoeTitle')} | ${t('siteTitle')}`} />
         <meta property="og:description" content={t('tictactoeMetaDesc')} />
-        <link rel="canonical" href="https://jibaroenlaluna.com/tic-tac-toe-support" />
+        <link rel="canonical" href="https://www.jibaroenlaluna.com/tic-tac-toe-support" />
       </Helmet>
 
       <div className="min-h-screen bg-gradient-to-b from-background to-secondary/10">
